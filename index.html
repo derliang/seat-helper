@@ -303,6 +303,17 @@ Authorization inquiries: derliang@gmail.com
         .student-table.m-att .ro-sep { display: none; }
         .student-table.m-att .ro-days { width: 100%; gap: 4px; }
         .student-table.m-att .ro-days .days9 { gap: 4px; }
+        /* 姓名要完整：放不下就換行，不用刪節號 */
+        .student-table.m-att .t-name { white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.35; }
+        /* 桌機右側欄窄：上行是座號、姓名與兩個選項，「部分天數不上9」另起一行用整列寬度 */
+        @media (min-width: 1024px) {
+            .student-table.m-att tr { grid-template-columns: 30px minmax(0, 1fr) 86px 86px; }
+            .student-table.m-att thead th:last-child { grid-column: 3 / -1; }
+            .student-table.m-att tbody tr { row-gap: 4px; padding-top: 8px; padding-bottom: 8px; }
+            .student-table.m-att tbody td:last-child, .student-table.m-att tbody .ro-att { display: contents; }
+            .student-table.m-att tbody .ro-att .att-opt { width: 100%; }
+            .student-table.m-att tbody .ro-att .ro-days { grid-column: 1 / -1; justify-content: flex-end; }
+        }
         .needs-mode { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
         .seg .cnt { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--att-fill); color: var(--att-on); font-size: 11px; display: inline-grid; place-items: center; font-variant-numeric: tabular-nums; margin-left: 6px; }
         .seg .cnt:empty { display: none; }
@@ -5065,7 +5076,7 @@ root.ScoreImport = {
         })();
     </script>
     <script>
-        const APP_VERSION = "v3.8.1";
+        const APP_VERSION = "v3.8.2";
         /* 版號只寫在 APP_VERSION；<title> 與頁首徽章由程式產生，不要在 HTML 靜態文字寫版號 */
         document.title = `座位小幫手 ${APP_VERSION}`;
 
