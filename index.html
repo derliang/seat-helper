@@ -275,7 +275,8 @@ Authorization inquiries: derliang@gmail.com
         .student-table tbody tr { min-height: 50px; border-bottom: 1px solid var(--line); }
         .student-table tbody tr:last-child { border-bottom: 0; }
         .t-no { color: var(--text-3); font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
-        .t-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        /* 姓名要完整：放不下就換行，不用刪節號 */
+        .t-name { font-weight: 700; overflow-wrap: anywhere; line-height: 1.35; }
         .t-pos { text-align: center; }
         .pos { display: inline-block; font-size: 12px; font-weight: 800; padding: 1px 8px; border-radius: var(--r-sm); background: var(--accent-soft); color: var(--accent-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
         .pos.none { background: transparent; color: var(--text-3); font-weight: 500; }
@@ -303,8 +304,6 @@ Authorization inquiries: derliang@gmail.com
         .student-table.m-att .ro-sep { display: none; }
         .student-table.m-att .ro-days { width: 100%; gap: 4px; }
         .student-table.m-att .ro-days .days9 { gap: 4px; }
-        /* 姓名要完整：放不下就換行，不用刪節號 */
-        .student-table.m-att .t-name { white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.35; }
         /* 桌機右側欄窄：上行是座號、姓名與兩個選項，「部分天數不上9」另起一行用整列寬度 */
         @media (min-width: 1024px) {
             .student-table.m-att tr { grid-template-columns: 30px minmax(0, 1fr) 86px 86px; }
