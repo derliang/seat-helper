@@ -26,6 +26,24 @@ jobs:
           cp index.html seat_helper.html LICENSE.md _site/
           cp -r templates vendor _site/
           touch _site/.nojekyll
+      - name: Write version.json (for Teacher Hub)
+        # Teacher Hub 首頁即時讀這個檔顯示版號與發布日。版號取 index.html 的 APP_VERSION，發布日取 README 同版號段落的日期。
+        # 查不到就略過（不寫檔、不擋部署），首頁會改用它自己的紀錄。
+        run: |
+          python3 - <<'PY'
+          import datetime as dt, json, re
+          html = open('index.html', encoding='utf-8').read()
+          readme = open('README.md', encoding='utf-8').read()
+          m = re.search(r"\bAPP_VERSION\s*=\s*['\"]v?(\d+(?:\.\d+)+)['\"]", html)
+          d = m and re.search(r"(?m)^###\s+[^\n]*?v" + re.escape(m.group(1)) + r"\s*\((\d{4}-\d{2}-\d{2})\)", readme)
+          today = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date().isoformat()
+          if not (m and d) or d.group(1) > today:
+              print('::warning::version.json skipped: APP_VERSION or its README date not found')
+          else:
+              data = {'version': m.group(1), 'releaseDate': d.group(1)}
+              open('_site/version.json', 'w', encoding='utf-8').write(json.dumps(data, indent=2) + '\n')
+              print('version.json', data)
+          PY
       - name: Check local references exist
         run: |
           python3 - <<'PY'
