@@ -22,6 +22,10 @@
 
 - 任何檔案、程式碼、測試資料、文件、commit 訊息、PR 說明，一律不得出現作者的真實中文姓名或所屬學校名稱；署名只用公開代號 derliang，學校一律寫「○○中學」。commit 作者名一律用 derliang。寫入前自查，違者退回。
 
-## 本機 pre-push
+## 本機 CI（範圍化 pre-push）
 
-- push 前會自動執行 `node --test tests/*.test.js`（約 2 秒，離線；沒安裝 jsdom／xlsx 的測試項目會略過），沒過就擋下 push。不含 `tests/office-open-check.ps1`（需要 Office）。新 clone 先執行 `git config core.hooksPath .githooks` 啟用。
+- `.githooks/pre-push` 只轉呼叫 `.ci/ci-runner.py`，依這次 push 的變更檔決定測試範圍（設定在 `.ci/scopes.json`）：只改文件（`CLAUDE.md`、`TODO.md`、`docs/`）不跑測試；改 `README.md` 只跑會讀它的 `group-ui.test.js`；改測試檔或 `tests/helpers.js` 只跑對應或匯入它的測試；改 `index.html`、`seat_helper.html`、`templates/`、`.github/` 等其他檔案，一律跑全套 `node --test tests/*.test.js`（約 2 秒，離線；沒安裝 jsdom／xlsx 的測試項目會略過）。不含 `tests/office-open-check.ps1`（需要 Office）。同一內容測過全綠會命中快取，同一 repo 同時只跑一組測試（機器鎖）。
+- 不提供跳過旗標；不要用 `--no-verify`。強制全套：`PRE_PUSH_FULL=1`。看會跑什麼：`PRE_PUSH_DRYRUN=1 PRE_PUSH_FILES=檔名 python .ci/ci-runner.py plan`。
+- **合併前關卡（整合者併 PR 前必跑）**：`python .ci/ci-runner.py gate`（目前等同全套，之後若加瀏覽器或 Office 檢查，加在 `gate`）。範圍化全綠不等於全套全綠。新增測試、或讓測試讀取新的資料檔時，同步檢查 `.ci/scopes.json` 的 `tiers`。
+- 新 clone 先執行 `git config core.hooksPath .githooks` 啟用；hook 需要 `python`（或 `python3`）與 `node`。
+- 規則與工具來源：claude-skills 的 `共同記憶/WORKFLOW.md`〈本機 CI：範圍化測試〉。

@@ -1,0 +1,43 @@
+{
+  "shell": "sh",
+  "full": [
+    "command -v node >/dev/null 2>&1 || { echo '[pre-push] 找不到 node，請先安裝 Node.js（環境問題，不是測試失敗）。' >&2; exit 1; }",
+    "node --test tests/*.test.js"
+  ],
+  "gate": [
+    "command -v node >/dev/null 2>&1 || { echo '[pre-push] 找不到 node，請先安裝 Node.js（環境問題，不是測試失敗）。' >&2; exit 1; }",
+    "node --test tests/*.test.js"
+  ],
+  "tiers": [
+    {
+      "name": "純文件（測試不讀）",
+      "match": [
+        "CLAUDE.md",
+        "TODO.md",
+        "docs/*"
+      ],
+      "run": []
+    },
+    {
+      "name": "手動檢查腳本（需要 Office，不在自動測試內）",
+      "match": [
+        "tests/office-open-check.ps1"
+      ],
+      "run": []
+    },
+    {
+      "name": "README（group-ui 測試會讀它檢查版號紀錄）",
+      "match": [
+        "README.md"
+      ],
+      "run": [
+        "node --test tests/group-ui.test.js"
+      ]
+    }
+  ],
+  "auto": {
+    "mode": "imports",
+    "test_glob": "tests/*.test.js",
+    "cmd": "node --test {tests}"
+  }
+}
